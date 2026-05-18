@@ -42,8 +42,8 @@ class Factura(models.Model):
         duracion = self.registro.fecha_salida - self.registro.fecha_ingreso
         total_minutos = duracion.total_seconds() / 60
 
-        # 2. Buscar la tarifa asignada a este tipo de vehículo
-        tipo_v = self.registro.vehiculo.tipo
+        # 2. 🔥 BUSCAR LA TARIFA DESDE EL TIPO DE VEHÍCULO DE LA CELDA 🔥
+        tipo_v = self.registro.celda.tipo_vehiculo
         try:
             tarifa = Tarifa.objects.get(tipo_vehiculo=tipo_v)
             precio_hora = float(tarifa.valor_hora)
@@ -63,14 +63,6 @@ class Factura(models.Model):
                 horas_a_cobrar = horas_completas
 
         return horas_a_cobrar * precio_hora
-
-    def save(self, *args, **kwargs):
-        self.total_pagado = self.calcular_total()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"Factura #{self.id} - {self.registro.vehiculo.placa} - Total: ${self.total_pagado}"
-
 
 
 @receiver(post_save, sender=Factura)

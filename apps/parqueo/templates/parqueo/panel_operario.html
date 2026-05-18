@@ -3,200 +3,349 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Operario - SmartPark</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>SmartPark - Panel de Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans min-h-screen antialiased bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-blue-950">
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
 
-    <nav class="sticky top-0 z-50 backdrop-blur-md bg-slate-900/70 border-b border-slate-800 shadow-xl">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <div class="flex items-center gap-3">
-                    <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/30">
-                        <i class="fa-solid fa-square-parking text-xl text-white"></i>
-                    </div>
-                    <div>
-                        <span class="text-xl font-black tracking-wider bg-gradient-to-r from-white via-slate-200 to-blue-400 bg-clip-text text-transparent">SMART<span class="text-indigo-400 font-medium text-lg">PARK</span></span>
-                        <span class="block text-[10px] text-slate-400 tracking-widest uppercase font-bold -mt-1">Control System</span>
-                    </div>
+    {% if messages %}
+      <div id="contenedor-alertas" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full px-4 md:px-0">
+        {% for message in messages %}
+          {% if 'imprimir_ingreso' not in message.tags %}
+            <div class="p-4 rounded-xl shadow-2xl border backdrop-blur-md transition-all duration-300 transform translate-y-0 opacity-100
+              {% if message.tags == 'success' %}
+                bg-emerald-950/90 border-emerald-500 text-emerald-200
+              {% else %}
+                bg-rose-950/90 border-rose-500 text-rose-200
+              {% endif %}">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  {% if message.tags == 'success' %}
+                    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                  {% else %}
+                    <i class="fa-solid fa-circle-exclamation text-rose-400 text-lg"></i>
+                  {% endif %}
+                  <span class="font-medium text-sm tracking-wide">
+                    {{ message }}
+                  </span>
                 </div>
-                
-                <div class="flex items-center gap-4">
-                    <div class="hidden sm:flex flex-col text-right">
-                        <span class="text-xs text-slate-400">Terminal Activa</span>
-                        <span class="text-sm font-semibold text-emerald-400 flex items-center gap-1.5 justify-end">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Servidor Online
+                <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white transition-colors cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <header class="border-b border-slate-900 bg-slate-900/50 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-blue-600 to-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-900/30">
+                    <i class="fa-solid fa-parking text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wider text-white uppercase">Smart<span class="text-indigo-400">Park</span></h1>
+                    <p class="text-xs text-slate-400 font-bold tracking-tight uppercase">Control System</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 text-xs font-bold tracking-wider">
+                <a href="{% url 'parqueo:historial_caja' %}" 
+                   class="bg-slate-900 hover:bg-slate-800 text-indigo-400 border border-slate-800 hover:border-indigo-500/30 px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md shadow-slate-950/40">
+                    <i class="fa-solid fa-file-invoice-dollar text-sm text-indigo-400"></i>
+                    <span>Historial de Caja</span>
+                </a>
+
+                <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-900">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-slate-400 uppercase">Servidor Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        
+        <section class="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 backdrop-blur-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-sm font-black tracking-wider text-slate-300 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-cubes text-indigo-400"></i> Estado Físico del Parqueadero
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                {% for celda in celdas %}
+                <div class="border rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden transition-all duration-300
+                    {% if celda.esta_ocupada %}
+                        bg-rose-950/20 border-rose-900/60 shadow-lg shadow-rose-950/10
+                    {% else %}
+                        bg-slate-900/60 border-slate-800/80 hover:border-slate-700
+                    {% endif %}">
+                    
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[10px] font-black tracking-wider text-slate-500 uppercase">Código</p>
+                            <h3 class="text-xl font-black text-slate-200 tracking-tight">{{ celda.codigo }}</h3>
+                        </div>
+                        <div>
+                            {% if celda.esta_ocupada %}
+                                <span class="text-rose-500 bg-rose-500/10 p-1.5 rounded-lg border border-rose-500/20 text-xs"><i class="fa-solid fa-circle-dot animate-pulse"></i></span>
+                            {% else %}
+                                <span class="text-emerald-500 bg-emerald-500/10 p-1.5 rounded-lg border border-emerald-500/20 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end pt-2 border-t border-slate-800/40">
+                        <span class="text-[10px] font-bold text-slate-400 max-w-[70%] truncate uppercase">
+                            {{ celda.get_tipo_vehiculo_display }}
+                        </span>
+                        <span class="text-[10px] font-black tracking-wider uppercase {% if celda.esta_ocupada %} text-rose-400 {% else %} text-emerald-400 {% endif %}">
+                            {% if celda.esta_ocupada %} Ocupada {% else %} Libre {% endif %}
                         </span>
                     </div>
-                    <div class="h-8 w-px bg-slate-800 hidden sm:block"></div>
-                    <div class="flex items-center gap-3 bg-slate-800/60 px-4 py-1.5 rounded-xl border border-slate-700/50">
-                        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-bold border border-slate-600">
-                            OP
-                        </div>
-                        <div class="text-left">
-                            <p class="text-xs font-bold text-slate-200 leading-none">Operario Principal</p>
-                            <p class="text-[10px] text-indigo-300 font-mono mt-0.5">ID: #1709</p>
-                        </div>
-                    </div>
                 </div>
-            </div>
-        </div>
-    </nav>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        {% if messages %}
-            <div class="mb-6 space-y-3 animate-fade-in">
-                {% for message in messages %}
-                    <div class="p-4 rounded-xl border backdrop-blur-md flex items-center gap-3 font-medium transition-all text-sm
-                        {% if message.tags == 'error' %} bg-rose-950/40 border-rose-800/50 text-rose-300 {% else %} bg-emerald-950/40 border-emerald-800/50 text-emerald-300 {% endif %}">
-                        {% if message.tags == 'error' %}
-                            <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base"></i>
-                        {% else %}
-                            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
-                        {% endif %}
-                        <span>{{ message }}</span>
-                    </div>
                 {% endfor %}
             </div>
-        {% endif %}
-        
-        <div class="backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl mb-8">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5">
-                    <i class="fa-solid fa-grip text-indigo-400"></i> Estado Físico del Parqueadero
-                </h2>
-                <span class="text-xs font-mono bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700">Actualización en tiempo real</span>
-            </div>
+        </section>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {% for celda in celdas %}
-                    <div class="relative group overflow-hidden rounded-xl border p-4 transition-all duration-300 backdrop-blur-xs {% if celda.esta_ocupada %}bg-rose-950/20 border-rose-800/40 text-rose-300 shadow-lg shadow-rose-950/10{% else %}bg-emerald-950/20 border-emerald-800/40 text-emerald-300 shadow-lg shadow-emerald-950/10{% endif %}">
-                        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 {% if celda.esta_ocupada %}bg-radial from-rose-500/10 to-transparent{% else %}bg-radial from-emerald-500/10 to-transparent{% endif %}"></div>
-                        
-                        <div class="relative flex justify-between items-start">
-                            <div>
-                                <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Código</span>
-                                <span class="text-2xl font-black tracking-tight text-white">{{ celda.codigo }}</span>
-                            </div>
-                            <div class="text-lg mt-1">
-                                {% if celda.esta_ocupada %}
-                                    <i class="fa-solid fa-circle-dot text-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"></i>
-                                {% else %}
-                                    <i class="fa-solid fa-circle-check text-emerald-500 drop-shadow-[0_0_8px_rgba(16,185,129,0.6)]"></i>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="relative mt-3 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-medium">
-                            <span class="text-slate-400 truncate max-w-[100px]">{{ celda.get_tipo_vehiculo_display }}</span>
-                            <span class="font-bold {% if celda.esta_ocupada %}text-rose-400{% else %}text-emerald-400{% endif %}">
-                                {% if celda.esta_ocupada %}OCUPADA{% else %}LIBRE{% endif %}
-                            </span>
-                        </div>
-                    </div>
-                {% empty %}
-                    <p class="text-slate-500 col-span-4 text-center py-6">No hay celdas configuradas.</p>
-                {% endfor %}
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-1 backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl h-fit">
-                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5 mb-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            
+            <section class="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 backdrop-blur-sm lg:col-span-1">
+                <h2 class="text-sm font-black tracking-wider text-slate-300 uppercase mb-6 flex items-center gap-2">
                     <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> Check-In Vehículo
                 </h2>
-                <form action="{% url 'parqueo:panel_operario' %}" method="POST" class="space-y-5">
+
+                <form method="POST" action="{% url 'parqueo:panel_operario' %}" class="space-y-5">
                     {% csrf_token %}
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Placa del Vehículo</label>
+                        <label class="block text-xs font-black tracking-wider text-slate-400 uppercase mb-2">Placa del Vehículo</label>
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                                 <i class="fa-solid fa-id-card"></i>
-                            </div>
+                            </span>
                             <input type="text" name="placa" placeholder="ABC123" required
-                                   class="w-full bg-slate-950/60 border border-slate-700/70 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-600 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all uppercase font-mono font-black text-xl tracking-widest shadow-inner">
+                                class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-200 font-mono tracking-widest placeholder:text-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all uppercase">
                         </div>
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ubicación Disponible</label>
+                        <label class="block text-xs font-black tracking-wider text-slate-400 uppercase mb-2">Ubicación Disponible</label>
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                                 <i class="fa-solid fa-location-dot"></i>
-                            </div>
-                            <select name="celda_id" required class="w-full bg-slate-950/60 border border-slate-700/70 rounded-xl pl-10 pr-4 py-3 text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all font-medium appearance-none cursor-pointer">
-                                <option value="" class="bg-slate-900 text-slate-500">-- Seleccionar Celda --</option>
+                            </span>
+                            <select name="celda_id" required
+                                class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-300 focus:outline-none focus:border-indigo-500 transition-all appearance-none cursor-pointer">
+                                <option value="" disabled selected>-- Seleccionar Celda --</option>
                                 {% for celda in celdas %}
                                     {% if not celda.esta_ocupada %}
-                                        <option value="{{ celda.id }}" class="bg-slate-900 text-slate-200">Celda {{ celda.codigo }} ({{ celda.get_tipo_vehiculo_display }})</option>
+                                        <option value="{{ celda.id }}">{{ celda.codigo }} ({{ celda.get_tipo_vehiculo_display }})</option>
                                     {% endif %}
                                 {% endfor %}
                             </select>
-                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500">
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
-                            </div>
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black tracking-wide py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-950/40 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase">
-                        <i class="fa-solid fa-bolt text-base"></i> Registrar Entrada
+
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black py-3 px-4 rounded-xl text-xs tracking-wider transition-all uppercase flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-print"></i> Registrar e Imprimir Ticket
                     </button>
                 </form>
-            </div>
+            </section>
 
-            <div class="lg:col-span-2 backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5 mb-5">
-                    <i class="fa-solid fa-car-side text-blue-400"></i> Vehículos Activos en Patio
+            <section class="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 backdrop-blur-sm lg:col-span-2 overflow-hidden">
+                <h2 class="text-sm font-black tracking-wider text-slate-300 uppercase mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-car text-blue-400"></i> Vehículos Activos en Patio
                 </h2>
-                <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
+
+                <div class="border border-slate-900/80 rounded-xl overflow-hidden bg-slate-950/30">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-900/80 border-b border-slate-800 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
-                                <th class="p-4">Identificación / Placa</th>
-                                <th class="p-4">Ubicación</th>
-                                <th class="p-4">Tiempo de Ingreso</th>
-                                <th class="p-4 text-center">Acción Operativa</th>
+                            <tr class="border-b border-slate-900 bg-slate-950/50 text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                                <th class="py-3.5 px-4">Placa</th>
+                                <th class="py-3.5 px-4">Ubicación</th>
+                                <th class="py-3.5 px-4">Tiempo de Ingreso</th>
+                                <th class="py-3.5 px-4 text-center">Acción</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-800/50">
+                        <tbody class="divide-y divide-slate-900/50 text-xs text-slate-300">
                             {% for parqueo in parqueos_activos %}
-                                <tr class="hover:bg-slate-900/40 transition-colors group">
-                                    <td class="p-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="bg-slate-800 text-slate-300 w-10 h-8 rounded-md flex items-center justify-center border border-slate-700 font-mono font-bold text-xs shadow-xs">
-                                                ID
-                                            </div>
-                                            <span class="font-mono font-black text-white text-lg tracking-wider group-hover:text-blue-400 transition-colors">{{ parqueo.vehiculo.placa }}</span>
-                                        </div>
-                                    </td>
-                                    <td class="p-4">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-950/50 border border-blue-800/40 text-blue-300 text-xs font-bold">
-                                            <i class="fa-solid fa-location-dot text-[10px]"></i> Celda {{ parqueo.celda.codigo }}
-                                        </span>
-                                    </td>
-                                    <td class="p-4 text-slate-400 font-mono text-sm">
-                                        <i class="fa-regular fa-clock mr-1 text-slate-500 text-xs"></i> {{ parqueo.fecha_ingreso|date:"d M, H:i" }}
-                                    </td>
-                                    <td class="p-4 text-center">
-                                        <a href="#" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-1.5 px-4 rounded-xl text-xs tracking-wider transition-all hover:scale-105 shadow-md shadow-orange-950/20 uppercase">
-                                            <i class="fa-solid fa-cash-register"></i> Check-Out / Cobrar
-                                        </a>
-                                    </td>
-                                </tr>
+                            <tr class="hover:bg-slate-900/30 transition-colors">
+                                <td class="py-4 px-4 font-mono font-black text-slate-200 tracking-wider">
+                                    {{ parqueo.vehiculo.placa }}
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-indigo-950/50 text-indigo-400 border border-indigo-900/60 font-black px-2.5 py-1 rounded-lg text-[10px] uppercase">
+                                        Celda {{ parqueo.celda.codigo }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-4 text-slate-400">
+                                    <i class="fa-regular fa-clock mr-1"></i> {{ parqueo.fecha_ingreso|date:"d M, H:i" }}
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    <button type="button" onclick="abrirModalCobro('{{ parqueo.id }}')" 
+                                        class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-1.5 px-4 rounded-xl text-xs tracking-wider uppercase cursor-pointer">
+                                        <i class="fa-solid fa-cash-register text-[11px]"></i> Cobrar
+                                    </button>
+                                </td>
+                            </tr>
                             {% empty %}
-                                <tr>
-                                    <td colspan="4" class="p-12 text-center text-slate-500">
-                                        <div class="text-4xl mb-3 text-slate-600"><i class="fa-solid fa-mug-hot"></i></div>
-                                        <p class="font-medium text-slate-400">Patio completamente vacío</p>
-                                        <p class="text-xs text-slate-600 mt-1">Todos los puestos libres para recibir clientes.</p>
-                                    </td>
-                                </tr>
+                            <tr>
+                                <td colspan="4" class="py-12 px-4 text-center text-slate-500 font-bold uppercase tracking-wider text-xs">
+                                    Patio vacío
+                                </td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
         </div>
     </main>
 
+    <div id="modalCobro" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h3 class="text-sm font-black tracking-wider text-amber-400 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Liquidación de Ticket
+                </h3>
+                <button onclick="cerrarModalCobro()" class="text-slate-500 hover:text-rose-400 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 my-4 bg-slate-950/60 p-4 rounded-xl border border-slate-900 font-mono text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">VEHÍCULO (PLACA):</span> <span id="lblPlaca" class="font-black text-slate-200">---</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">CELDA / ESPACIO:</span> <span id="lblCelda" class="font-bold text-amber-400">---</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">TIPO VEHÍCULO:</span> <span id="lblTipo" class="text-slate-300">---</span></div>
+                <hr class="border-slate-800 my-2">
+                <div class="flex justify-between"><span class="text-slate-500">HORA INGRESO:</span> <span id="lblIngreso" class="text-slate-400">---</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">HORA SALIDA:</span> <span id="lblSalida" class="text-slate-400">---</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">TIEMPO TOTAL:</span> <span id="lblTiempo" class="text-indigo-400 font-bold">---</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">HORAS A COBRAR:</span> <span id="lblHoras" class="font-black text-slate-200">---</span></div>
+                <hr class="border-slate-800 my-2">
+                <div class="flex justify-between items-center pt-2 text-xs font-black">
+                    <span class="text-slate-400 uppercase">TOTAL NETO A PAGAR:</span>
+                    <span id="lblTotal" class="text-2xl text-emerald-400 font-bold">---</span>
+                </div>
+            </div>
+
+            <form id="formConfirmarSalida" method="POST" action="">
+                {% csrf_token %}
+                <div class="mb-5">
+                    <label class="block text-[10px] font-black tracking-widest text-slate-400 uppercase mb-1.5">Método de Pago:</label>
+                    <select name="metodo_pago" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-300 font-bold cursor-pointer">
+                        <option value="EFECTIVO">💵 Efectivo</option>
+                        <option value="TARJETA">💳 Tarjeta de Crédito/Débito</option>
+                        <option value="TRANSFERENCIA">📱 Transferencia / QR</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="cerrarModalCobro()" class="w-1/3 bg-slate-800 text-slate-400 font-black py-2.5 rounded-xl text-[10px] uppercase cursor-pointer">Cancelar</button>
+                    <button type="submit" class="w-2/3 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black py-2.5 rounded-xl text-[10px] uppercase cursor-pointer">Confirmar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'imprimir_ingreso' in message.tags %}
+                <div id="datos-ticket-entrada" data-ticket="{{ message }}" class="hidden"></div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const elementoDatos = document.getElementById('datos-ticket-entrada');
+        
+        if (elementoDatos) {
+            const datosAtributo = elementoDatos.getAttribute('data-ticket');
+            const datos = datosAtributo.split(",");
+            
+            if (datos[0] === "IMPRIMIR_TICKET") {
+                const placa = datos[1];
+                const celda = datos[2];
+                const horaIngreso = datos[3];
+                
+                const ventanaTicket = window.open('', '_blank', 'width=300,height=400');
+                ventanaTicket.document.write(`
+                    <html>
+                    <head>
+                        <title>Ticket de Entrada</title>
+                        <style>
+                            body { font-family: 'Courier New', monospace; width: 260px; padding: 10px; font-size: 12px; }
+                            .center { text-align: center; font-weight: bold; }
+                            .line { border-bottom: 1px dashed #000; margin: 8px 0; }
+                            .flex { display: flex; justify-content: space-between; }
+                            .barcode { font-size: 10px; text-align: center; margin-top: 15px; letter-spacing: 4px; font-weight: bold; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="center">*** SMARTPARK SYSTEM ***<br>TICKET DE INGRESO</div>
+                        <div class="line"></div>
+                        <div class="flex"><span>PLACA VEHÍCULO:</span> <span><b>${placa}</b></span></div>
+                        <div class="flex"><span>CELDA ASIGNADA:</span> <span><b>Celda ${celda}</b></span></div>
+                        <div class="flex"><span>FECHA / HORA:</span> <span>${horaIngreso}</span></div>
+                        <div class="line"></div>
+                        <div class="center" style="font-size: 10px;">Conserve este ticket para retirar su vehículo.</div>
+                        <div class="line"></div>
+                        <div class="barcode">||||||| ${placa} |||||||</div>
+                        <script>
+                            window.print();
+                            setTimeout(() => { window.close(); }, 500);
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                ventanaTicket.document.close();
+                elementoDatos.remove();
+            }
+        }
+    });
+
+    // CORREGIDO: Se limpian los literales de plantilla removiendo la barra invertida '\'
+    function abrirModalCobro(registroId) {
+        const form = document.getElementById('formConfirmarSalida');
+        form.action = `/operario/salida/${registroId}/`;
+
+        fetch(`/operario/previsualizar/${registroId}/`)
+            .then(response => {
+                if (!response.ok) throw new Error('Error al previsualizar ticket.');
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('lblPlaca').innerText = data.placa;
+                document.getElementById('lblCelda').innerText = data.celda;
+                document.getElementById('lblTipo').innerText = data.tipo;
+                document.getElementById('lblIngreso').innerText = data.ingreso;
+                document.getElementById('lblSalida').innerText = data.salida;
+                document.getElementById('lblTiempo').innerText = `${data.tiempo_minutos} minutos`;
+                document.getElementById('lblHoras').innerText = `${data.horas_cobradas} hora(s)`;
+                document.getElementById('lblTotal').innerText = `$${data.total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+                document.getElementById('modalCobro').classList.remove('hidden');
+            })
+            .catch(error => alert('⚠️ Error: ' + error.message));
+    }
+
+    function cerrarModalCobro() {
+        document.getElementById('modalCobro').classList.add('hidden');
+    }
+
+    setTimeout(() => {
+        const alertas = document.getElementById('contenedor-alertas');
+        if (alertas) {
+            alertas.style.opacity = '0';
+            setTimeout(() => alertas.remove(), 300);
+        }
+    }, 6000);
+    </script>
 </body>
 </html>

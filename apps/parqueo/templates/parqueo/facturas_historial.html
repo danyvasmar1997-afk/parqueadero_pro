@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark - Módulo de Caja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+
+    <header class="border-b border-slate-900 bg-slate-900/50 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-purple-600 to-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-900/30">
+                    <i class="fa-solid fa-cash-register text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wider text-white uppercase">Módulo de <span class="text-indigo-400">Caja</span></h1>
+                    <p class="text-xs text-slate-400 font-bold tracking-tight uppercase">Historial y Auditoría de Ventas</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-xs tracking-wider uppercase px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md">
+                    <i class="fa-solid fa-calculator"></i> Finalizar Turno
+                </button>
+                
+                <a href="{% url 'parqueo:panel_operario' %}" 
+                   class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase flex items-center gap-2 transition-all shadow-md">
+                    <i class="fa-solid fa-arrow-left"></i> Volver al Panel
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <div class="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 flex justify-between items-center backdrop-blur-sm shadow-md">
+                <div>
+                    <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">Cierre Total General</p>
+                    <h3 class="text-2xl font-black text-emerald-400 tracking-tight mt-1">
+                        ${{ total_recaudado|floatformat:2 }}
+                    </h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-1">
+                        {{ facturas_del_dia|length }} tickets procesados
+                    </p>
+                </div>
+                <div class="bg-emerald-950/40 border border-emerald-900/50 p-3 rounded-xl text-emerald-400 text-lg">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 flex justify-between items-center backdrop-blur-sm shadow-md">
+                <div>
+                    <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">💵 Efectivo en Caja</p>
+                    <h3 class="text-2xl font-black text-slate-200 tracking-tight mt-1">
+                        ${{ total_efectivo|floatformat:2 }}
+                    </h3>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-1">Dinero Físico Esperado</p>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-900 p-3 rounded-xl text-slate-400 text-lg">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 flex justify-between items-center backdrop-blur-sm shadow-md">
+                <div>
+                    <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">💳 Datáfono / Tarjeta</p>
+                    <h3 class="text-2xl font-black text-blue-400 tracking-tight mt-1">
+                        ${{ total_tarjeta|floatformat:2 }}
+                    </h3>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-1">Bancos / Voucher</p>
+                </div>
+                <div class="bg-blue-950/20 border border-blue-900/30 p-3 rounded-xl text-blue-400 text-lg">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 flex justify-between items-center backdrop-blur-sm shadow-md">
+                <div>
+                    <p class="text-[10px] font-black tracking-widest text-slate-500 uppercase">📱 Transferencias / QR</p>
+                    <h3 class="text-2xl font-black text-amber-500 tracking-tight mt-1">
+                        ${{ total_transferencia|floatformat:2 }}
+                    </h3>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-1">Banca Móvil / App</p>
+                </div>
+                <div class="bg-amber-950/20 border border-amber-900/30 p-3 rounded-xl text-amber-500 text-lg">
+                    <i class="fa-solid fa-qrcode"></i>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 backdrop-blur-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-sm font-black tracking-wider text-slate-300 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-indigo-400"></i> Listado Maestro de Facturas Emitidas
+                </h2>
+                
+                <span class="bg-slate-950 border border-slate-900 px-3 py-1.5 rounded-xl text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-day text-indigo-400"></i> Jornada: {{ fecha_actual|date:"d M Y" }}
+                </span>
+            </div>
+
+            <div class="border border-slate-900/80 rounded-xl overflow-hidden bg-slate-950/30">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-900 bg-slate-950/50 text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                            <th class="py-3.5 px-4">Nro. Factura</th>
+                            <th class="py-3.5 px-4">Placa del Vehículo</th>
+                            <th class="py-3.5 px-4">Espacio / Celda</th>
+                            <th class="py-3.5 px-4">Hora Salida</th>
+                            <th class="py-3.5 px-4">Método de Pago</th>
+                            <th class="py-3.5 px-4 text-right">Total Cobrado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-900/50 text-xs text-slate-300">
+                        {% for factura in facturas_del_dia %}
+                        <tr class="hover:bg-slate-900/30 transition-colors">
+                            <td class="py-4 px-4 text-slate-500 font-mono font-bold">
+                                #FACT-{{ factura.id|stringformat:"04d" }}
+                            </td>
+                            <td class="py-4 px-4 font-mono font-black text-slate-200 tracking-wider">
+                                {{ factura.registro.vehiculo.placa }}
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="bg-slate-900 text-slate-400 border border-slate-800 font-bold px-2.5 py-1 rounded-lg text-[10px] uppercase">
+                                    Celda {{ factura.registro.celda.codigo }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-slate-400 font-mono">
+                                {{ factura.fecha_pago|date:"h:i A" }}
+                            </td>
+                            <td class="py-4 px-4">
+                                {% if factura.metodo_pago == 'EFECTIVO' %}
+                                    <span class="bg-emerald-950/40 text-emerald-400 border border-emerald-900/40 font-black px-2.5 py-1 rounded-lg text-[9px] tracking-wider uppercase">
+                                        💵 Efectivo
+                                    </span>
+                                {% elif factura.metodo_pago == 'TARJETA' %}
+                                    <span class="bg-blue-950/40 text-blue-400 border border-blue-900/40 font-black px-2.5 py-1 rounded-lg text-[9px] tracking-wider uppercase">
+                                        💳 Tarjeta
+                                    </span>
+                                {% else %}
+                                    <span class="bg-amber-950/40 text-amber-400 border border-amber-900/40 font-black px-2.5 py-1 rounded-lg text-[9px] tracking-wider uppercase">
+                                        📱 Transferencia
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-4 text-right font-mono font-black text-emerald-400 text-sm">
+                                ${{ factura.total_pagado|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="py-12 px-4 text-center text-slate-500 font-bold uppercase tracking-wider text-xs">
+                                No se han emitido facturas en la jornada actual.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

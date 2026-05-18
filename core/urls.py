@@ -20,6 +20,9 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     
-    # Conectamos las URLs
+    # Conectamos las URLs de Parqueo en la raíz
     path('', include('apps.parqueo.urls')),
+    
+    # 🔥 ESTA ES LA LÍNEA QUE TE FALTA RECONOCER EN TU CAPTURA 404 🔥
+    path('usuarios/', include('apps.usuarios.urls')),
 ]
