@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Operario - SmartPark</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen antialiased bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-blue-950">
+
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-slate-900/70 border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/30">
+                        <i class="fa-solid fa-square-parking text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-black tracking-wider bg-gradient-to-r from-white via-slate-200 to-blue-400 bg-clip-text text-transparent">SMART<span class="text-indigo-400 font-medium text-lg">PARK</span></span>
+                        <span class="block text-[10px] text-slate-400 tracking-widest uppercase font-bold -mt-1">Control System</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex flex-col text-right">
+                        <span class="text-xs text-slate-400">Terminal Activa</span>
+                        <span class="text-sm font-semibold text-emerald-400 flex items-center gap-1.5 justify-end">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Servidor Online
+                        </span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-800 hidden sm:block"></div>
+                    <div class="flex items-center gap-3 bg-slate-800/60 px-4 py-1.5 rounded-xl border border-slate-700/50">
+                        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 font-bold border border-slate-600">
+                            OP
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs font-bold text-slate-200 leading-none">Operario Principal</p>
+                            <p class="text-[10px] text-indigo-300 font-mono mt-0.5">ID: #1709</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {% if messages %}
+            <div class="mb-6 space-y-3 animate-fade-in">
+                {% for message in messages %}
+                    <div class="p-4 rounded-xl border backdrop-blur-md flex items-center gap-3 font-medium transition-all text-sm
+                        {% if message.tags == 'error' %} bg-rose-950/40 border-rose-800/50 text-rose-300 {% else %} bg-emerald-950/40 border-emerald-800/50 text-emerald-300 {% endif %}">
+                        {% if message.tags == 'error' %}
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                        {% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <div class="backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl mb-8">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5">
+                    <i class="fa-solid fa-grip text-indigo-400"></i> Estado Físico del Parqueadero
+                </h2>
+                <span class="text-xs font-mono bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700">Actualización en tiempo real</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {% for celda in celdas %}
+                    <div class="relative group overflow-hidden rounded-xl border p-4 transition-all duration-300 backdrop-blur-xs {% if celda.esta_ocupada %}bg-rose-950/20 border-rose-800/40 text-rose-300 shadow-lg shadow-rose-950/10{% else %}bg-emerald-950/20 border-emerald-800/40 text-emerald-300 shadow-lg shadow-emerald-950/10{% endif %}">
+                        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 {% if celda.esta_ocupada %}bg-radial from-rose-500/10 to-transparent{% else %}bg-radial from-emerald-500/10 to-transparent{% endif %}"></div>
+                        
+                        <div class="relative flex justify-between items-start">
+                            <div>
+                                <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Código</span>
+                                <span class="text-2xl font-black tracking-tight text-white">{{ celda.codigo }}</span>
+                            </div>
+                            <div class="text-lg mt-1">
+                                {% if celda.esta_ocupada %}
+                                    <i class="fa-solid fa-circle-dot text-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-check text-emerald-500 drop-shadow-[0_0_8px_rgba(16,185,129,0.6)]"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="relative mt-3 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-medium">
+                            <span class="text-slate-400 truncate max-w-[100px]">{{ celda.get_tipo_vehiculo_display }}</span>
+                            <span class="font-bold {% if celda.esta_ocupada %}text-rose-400{% else %}text-emerald-400{% endif %}">
+                                {% if celda.esta_ocupada %}OCUPADA{% else %}LIBRE{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-slate-500 col-span-4 text-center py-6">No hay celdas configuradas.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1 backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl h-fit">
+                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5 mb-5">
+                    <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> Check-In Vehículo
+                </h2>
+                <form action="{% url 'parqueo:panel_operario' %}" method="POST" class="space-y-5">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Placa del Vehículo</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                <i class="fa-solid fa-id-card"></i>
+                            </div>
+                            <input type="text" name="placa" placeholder="ABC123" required
+                                   class="w-full bg-slate-950/60 border border-slate-700/70 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-600 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all uppercase font-mono font-black text-xl tracking-widest shadow-inner">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ubicación Disponible</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <select name="celda_id" required class="w-full bg-slate-950/60 border border-slate-700/70 rounded-xl pl-10 pr-4 py-3 text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all font-medium appearance-none cursor-pointer">
+                                <option value="" class="bg-slate-900 text-slate-500">-- Seleccionar Celda --</option>
+                                {% for celda in celdas %}
+                                    {% if not celda.esta_ocupada %}
+                                        <option value="{{ celda.id }}" class="bg-slate-900 text-slate-200">Celda {{ celda.codigo }} ({{ celda.get_tipo_vehiculo_display }})</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black tracking-wide py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-950/40 transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2 text-sm uppercase">
+                        <i class="fa-solid fa-bolt text-base"></i> Registrar Entrada
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 backdrop-blur-xl bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+                <h2 class="text-lg font-bold tracking-wide text-slate-200 flex items-center gap-2.5 mb-5">
+                    <i class="fa-solid fa-car-side text-blue-400"></i> Vehículos Activos en Patio
+                </h2>
+                <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/80 border-b border-slate-800 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                <th class="p-4">Identificación / Placa</th>
+                                <th class="p-4">Ubicación</th>
+                                <th class="p-4">Tiempo de Ingreso</th>
+                                <th class="p-4 text-center">Acción Operativa</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/50">
+                            {% for parqueo in parqueos_activos %}
+                                <tr class="hover:bg-slate-900/40 transition-colors group">
+                                    <td class="p-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="bg-slate-800 text-slate-300 w-10 h-8 rounded-md flex items-center justify-center border border-slate-700 font-mono font-bold text-xs shadow-xs">
+                                                ID
+                                            </div>
+                                            <span class="font-mono font-black text-white text-lg tracking-wider group-hover:text-blue-400 transition-colors">{{ parqueo.vehiculo.placa }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-950/50 border border-blue-800/40 text-blue-300 text-xs font-bold">
+                                            <i class="fa-solid fa-location-dot text-[10px]"></i> Celda {{ parqueo.celda.codigo }}
+                                        </span>
+                                    </td>
+                                    <td class="p-4 text-slate-400 font-mono text-sm">
+                                        <i class="fa-regular fa-clock mr-1 text-slate-500 text-xs"></i> {{ parqueo.fecha_ingreso|date:"d M, H:i" }}
+                                    </td>
+                                    <td class="p-4 text-center">
+                                        <a href="#" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-1.5 px-4 rounded-xl text-xs tracking-wider transition-all hover:scale-105 shadow-md shadow-orange-950/20 uppercase">
+                                            <i class="fa-solid fa-cash-register"></i> Check-Out / Cobrar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="p-12 text-center text-slate-500">
+                                        <div class="text-4xl mb-3 text-slate-600"><i class="fa-solid fa-mug-hot"></i></div>
+                                        <p class="font-medium text-slate-400">Patio completamente vacío</p>
+                                        <p class="text-xs text-slate-600 mt-1">Todos los puestos libres para recibir clientes.</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

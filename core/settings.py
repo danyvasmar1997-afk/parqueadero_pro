@@ -37,7 +37,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Mis Aplicaciones Modulares
+    'apps.usuarios.apps.UsuariosConfig',
+    'apps.vehiculos.apps.VehiculosConfig',
+    'apps.parqueo.apps.ParqueoConfig',
+    'apps.facturacion.apps.FacturacionConfig',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -115,3 +121,5 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+# Configuración del modelo de usuario personalizado
+AUTH_USER_MODEL = 'usuarios.Usuario'
